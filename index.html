@@ -1,0 +1,510 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Only One | Birthday Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Playfair+Display:ital,wght@0,700;1,400&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #ff85a1;
+            --primary-dark: #ff4d6d;
+            --accent: #ffd7e9;
+            --bg: #1a0a0d;
+            --card-bg: rgba(45, 20, 25, 0.7);
+            --text-gold: #f8e1a1;
+            --ivory: #fff5f6;
+            --gift-color: #ff4d6d;
+            --ribbon-color: #f8e1a1;
+            --cake-color: #4a2c2a;
+        }
+
+        /* --- Enhanced Background with High Density Floating Hearts --- */
+        .bg-fixed-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: var(--bg);
+            background-image: 
+                radial-gradient(circle at 50% 50%, #3d101a 0%, #120508 100%);
+        }
+
+        .floating-elements {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .ambient-heart {
+            position: absolute;
+            color: var(--primary);
+            user-select: none;
+            pointer-events: none;
+            z-index: -1;
+            animation: float-up-varied var(--d) linear infinite;
+            filter: drop-shadow(0 0 5px rgba(255, 133, 161, 0.3));
+        }
+
+        @keyframes float-up-varied {
+            0% { 
+                transform: translateY(110vh) translateX(0) rotate(0deg); 
+                opacity: 0; 
+            }
+            10% { opacity: var(--op); }
+            90% { opacity: var(--op); }
+            100% { 
+                transform: translateY(-20vh) translateX(var(--sway)) rotate(var(--rot)); 
+                opacity: 0; 
+            }
+        }
+
+        /* Ambient Glow */
+        .glow-spot {
+            position: absolute;
+            width: 40vw;
+            height: 40vw;
+            background: radial-gradient(circle, rgba(255, 77, 109, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(50px);
+            animation: drift 20s infinite alternate ease-in-out;
+        }
+
+        @keyframes drift {
+            from { transform: translate(-10%, -10%); }
+            to { transform: translate(10%, 10%); }
+        }
+
+        /* --- Existing Styles Unchanged --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--ivory);
+        }
+
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        
+        @keyframes dropAndRotate {
+            0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translateY(500px) rotate(180deg) scale(0.5); opacity: 0; }
+        }
+
+        @keyframes knifeSlice {
+            0% { transform: translate(50px, -50px) rotate(-45deg); opacity: 0; }
+            20% { opacity: 1; }
+            50% { transform: translate(-20px, 20px) rotate(-45deg); }
+            100% { transform: translate(-20px, 100px) rotate(-45deg); opacity: 0; }
+        }
+
+        @keyframes heartPop {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .container { position: relative; width: 100%; max-width: 420px; height: 90vh; perspective: 1000px; z-index: 10; }
+
+        .screen {
+            position: absolute; width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 40px 25px; border-radius: 30px;
+            background: var(--card-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0; visibility: hidden; transform: rotateY(15deg) scale(0.9) translateX(50px);
+            pointer-events: none;
+        }
+
+        .screen.active { opacity: 1; visibility: visible; transform: rotateY(0) scale(1) translateX(0); pointer-events: all; z-index: 10; }
+        .screen.exit { opacity: 0; transform: rotateY(-15deg) scale(1.1) translateX(-50px); }
+
+        h1, h2 { font-family: 'Playfair Display', serif; color: var(--text-gold); line-height: 1.2; text-align: center; }
+        .dancing { font-family: 'Dancing Script', cursive; font-size: 1.8rem; color: var(--primary); }
+
+        .btn-luxury {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white; border: none; padding: 18px 45px; border-radius: 15px;
+            font-size: 0.9rem; font-weight: 600; letter-spacing: 2px;
+            cursor: pointer; transition: all 0.3s ease;
+            text-transform: uppercase; margin-top: 30px;
+            box-shadow: 0 10px 20px rgba(255, 77, 109, 0.3);
+            width: 220px;
+            text-align: center;
+        }
+        .btn-luxury:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 15px 30px rgba(255, 77, 109, 0.5); }
+        .btn-luxury:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .gift-wrapper {
+            position: relative; width: 120px; height: 120px; margin: 60px 0;
+            cursor: pointer; animation: float 4s infinite ease-in-out;
+            transition: all 0.5s ease;
+        }
+        .gift-box { position: absolute; bottom: 0; width: 100px; height: 90px; background: var(--gift-color); border-radius: 4px; left: 50%; transform: translateX(-50%); box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+        .gift-lid { position: absolute; top: 20px; width: 110px; height: 25px; background: var(--gift-color); border-radius: 4px; left: 50%; transform: translateX(-50%); z-index: 5; box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: transform 0.3s ease; }
+        .gift-wrapper:hover .gift-lid { transform: translateX(-50%) translateY(-10px) rotate(-2deg); }
+        .ribbon-v { position: absolute; left: 50%; transform: translateX(-50%); width: 20px; height: 100%; background: var(--ribbon-color); z-index: 2; }
+        .ribbon-h { position: absolute; top: 30px; width: 100%; height: 15px; background: var(--ribbon-color); z-index: 4; }
+        .bow { position: absolute; top: 5px; left: 50%; transform: translateX(-50%); z-index: 6; display: flex; }
+        .bow-part { width: 35px; height: 25px; border: 6px solid var(--ribbon-color); border-radius: 50%; }
+        .gift-wrapper.dropping { animation: dropAndRotate 0.8s cubic-bezier(0.5, 0, 0.75, 0) forwards; pointer-events: none; }
+
+        .cake-container { position: relative; height: 220px; width: 220px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 40px; }
+        .cake-tier { position: absolute; background: var(--cake-color); border-radius: 10px 10px 4px 4px; box-shadow: inset 0 -5px 10px rgba(0,0,0,0.3); transition: 0.5s; }
+        .tier-1 { width: 180px; height: 80px; z-index: 1; bottom: 0; }
+        .tier-2 { width: 130px; height: 70px; z-index: 2; bottom: 75px; }
+        .icing { position: absolute; top: 0; left: 0; width: 100%; height: 20px; background: #fff; border-radius: 10px 10px 0 0; }
+        .drip-container { position: absolute; top: 15px; width: 100%; display: flex; justify-content: space-evenly; }
+        .drip { width: 12px; height: 20px; background: #fff; border-radius: 0 0 10px 10px; }
+        
+        .knife {
+            position: absolute; width: 80px; height: 10px; background: #ddd;
+            border-radius: 0 10px 10px 0; border-left: 15px solid #555;
+            z-index: 100; opacity: 0; pointer-events: none;
+        }
+        .knife.animating { animation: knifeSlice 1.2s ease-in-out forwards; }
+        
+        .slice-cut {
+            position: absolute; top: 0; left: 50%; width: 4px; height: 100%;
+            background: rgba(0,0,0,0.3); transform: translateX(-50%);
+            opacity: 0; transition: 0.3s;
+        }
+        .cake-tier.cut .slice-cut { opacity: 1; }
+        .cake-tier.cut { transform: translateX(-5px); }
+        
+        .heart-slice {
+            position: absolute; top: -40px; font-size: 2rem;
+            opacity: 0; pointer-events: none;
+        }
+        .heart-slice.active { animation: heartPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; opacity: 1; }
+
+        .candle { 
+            position: absolute; top: -35px; left: 50%; transform: translateX(-50%); 
+            width: 10px; height: 40px; 
+            background: repeating-linear-gradient(45deg, #ff85a1, #ff85a1 5px, #fff 5px, #fff 10px); 
+            border-radius: 2px; z-index: 10; 
+        }
+        .flame { 
+            position: absolute; top: -24px; left: 50%; transform: translateX(-50%);
+            width: 16px; height: 26px; 
+            background: radial-gradient(circle at 50% 100%, #fff, #ffeb3b, #ff9800, transparent);
+            border-radius: 50% 50% 20% 20%; cursor: pointer; display: none;
+            animation: flicker 0.1s infinite alternate; filter: drop-shadow(0 0 10px #ff9800);
+        }
+        @keyframes flicker { 0% { transform: translateX(-50%) scale(1); } 100% { transform: translateX(-50%) scale(1.1) rotate(2deg); } }
+
+        .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; margin: 20px 0; }
+        .polaroid { background: white; padding: 8px 8px 25px 8px; transform: rotate(var(--r)); box-shadow: 0 10px 20px rgba(0,0,0,0.3); transition: 0.3s; }
+        .polaroid:hover { transform: rotate(0) scale(1.1); z-index: 20; }
+        .photo-box { width: 100%; aspect-ratio: 1/1; background: #eee; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #999; font-size: 0.7rem; }
+        .photo-label { color: #333; font-size: 0.75rem; margin-top: 5px; text-align: center; font-weight: 600; }
+
+        .balloon {
+            position: fixed; bottom: -100px; width: 45px; height: 60px;
+            border-radius: 50%; z-index: 100; pointer-events: none;
+            animation: balloonRise var(--t) linear forwards;
+        }
+        @keyframes balloonRise { 
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-110vh) rotate(var(--rot)); opacity: 0; }
+        }
+
+        .message-box {
+            background: rgba(255, 245, 246, 0.95); color: #3d101a;
+            padding: 30px; border-radius: 20px; font-family: 'Playfair Display', serif;
+            font-size: 1.1rem; line-height: 1.6; text-align: left;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+            max-height: 300px; overflow-y: auto; border: 2px solid var(--accent);
+        }
+
+        #toast {
+            position: fixed; top: 10%; left: 50%; transform: translateX(-50%);
+            background: var(--primary-dark); color: white; padding: 12px 25px;
+            border-radius: 50px; font-weight: 600; font-size: 0.9rem;
+            opacity: 0; transition: 0.4s; z-index: 200; pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-fixed-container">
+        <div class="glow-spot" style="top: 10%; left: 10%;"></div>
+        <div class="glow-spot" style="bottom: 10%; right: 10%;"></div>
+        <div class="floating-elements" id="bgLayer"></div>
+    </div>
+
+    <div id="toast">Wait!! Make a wish first! ✨</div>
+
+    <div class="container">
+        <!-- Screens remain identical in structure as requested -->
+        <div id="s1" class="screen active">
+            <div class="dancing" style="margin-bottom: 10px;">For my favorite person</div>
+            <h1>The Grand<br>Celebration</h1>
+            <p style="margin-top: 20px; opacity: 0.7; font-weight: 300; text-align: center;">I have created something for You to Show you who you are for me.<br></p>
+            <button class="btn-luxury" onclick="next(2)">Enter</button>
+        </div>
+
+        <div id="s2" class="screen">
+            <div class="dancing" style="font-size: 1.2rem; margin-bottom: 10px;">A little something...</div>
+            <h2>A Special Surprise For You Only Do not share it</h2>
+            <div class="gift-wrapper" id="gift" onclick="unlockGift()">
+                <div class="bow"><div class="bow-part"></div><div class="bow-part"></div></div>
+                <div class="gift-lid"><div class="ribbon-v"></div></div>
+                <div class="gift-box"><div class="ribbon-v"></div><div class="ribbon-h"></div></div>
+            </div>
+            <p style="opacity: 0.6; text-align: center; max-width: 250px;">Tap the gift to open it</p>
+        </div>
+
+        <div id="s3" class="screen">
+            <div class="cake-container">
+                <div class="tier-1 cake-tier"><div class="icing"></div><div class="drip-container"><div class="drip" style="height: 25px;"></div><div class="drip" style="height: 15px;"></div><div class="drip" style="height: 30px;"></div></div></div>
+                <div class="tier-2 cake-tier">
+                    <div class="icing"></div>
+                    <div class="drip-container"><div class="drip" style="height: 20px;"></div><div class="drip" style="height: 25px;"></div></div>
+                    <div class="candle"><div class="flame" id="flame" onclick="handleFlameClick()"></div></div>
+                </div>
+            </div>
+            <h2 id="cakeMsg">Birthday Tradition</h2>
+            <p id="cakeSub" style="margin-top: 10px; color: var(--accent);">First, we light the candle <br>and start the celebration</p>
+            <button id="lightBtn" class="btn-luxury" onclick="lightCandle()">Light the candel</button>
+            <button id="cakeNext" class="btn-luxury" style="display:none" onclick="next(4)">Cut the Cake</button>
+        </div>
+
+        <div id="s4" class="screen">
+            <div class="dancing" style="margin-bottom: 15px;">The sweetest part</div>
+            <div class="cake-container" id="cutContainer">
+                <div class="knife" id="knife"></div>
+                <div class="heart-slice" id="heartSlice">🍰❤️</div>
+                <div class="tier-1 cake-tier" id="cTier1"><div class="slice-cut"></div><div class="icing"></div></div>
+                <div class="tier-2 cake-tier" id="cTier2"><div class="slice-cut"></div><div class="icing"></div></div>
+            </div>
+            <h2 id="cutHeading">Time to taste!</h2>
+            <p style="margin-top: 10px; opacity: 0.8;">Tap the button to murderr it....</p>
+            <button id="cutBtn" class="btn-luxury" onclick="performCut()">Cut Piece</button>
+            <button id="afterCutBtn" class="btn-luxury" style="display:none" onclick="next(5)">See Memories</button>
+        </div>
+
+        <div id="s5" class="screen">
+            <h2 style="margin-bottom: 20px;">Beautiful Memories</h2>
+            <div class="gallery">
+                <div class="polaroid" style="--r: -3deg"><div class="photo-box"><span>📸</span></div><div class="photo-label">The First Time</div></div>
+                <div class="polaroid" style="--r: 4deg"><div class="photo-box"><span>✨</span></div><div class="photo-label">Happy Moments</div></div>
+                <div class="polaroid" style="--r: -2deg"><div class="photo-box"><span>🌟</span></div><div class="photo-label">Our Adventures</div></div>
+                <div class="polaroid" style="--r: 2deg"><div class="photo-box"><span>❤️</span></div><div class="photo-label">Forever Us</div></div>
+            </div>
+            <p style="font-size: 0.8rem; opacity: 0.6; font-style: italic;">Captured moments of a beautiful soul on earth</p>
+            <button class="btn-luxury" onclick="next(6)">Read My fellings</button>
+        </div>
+
+        <div id="s6" class="screen">
+            <div class="message-box">
+                <span class="dancing" style="font-size: 1.4rem; display: block; margin-bottom: 15px;">To my dearest,</span>
+                Happy birthday vanshuu...... today is the most special day for you kyuki aj apka bday hh. Mene ye choti si mhnt kri hh ki taki apka day thora or special 
+                ho jae......Me apko ye batana chata hu ki jab se ap meri life me aye ho me alag he ho gya hu mtlb kabhi bhi hasne lgg jata hu. Phle baar life me mene kisi ki baat
+                mani hh movies se related or pta nhi kyu me mann bhi jata hu apke bolne pr..... Apki vajha se me 2 mahine baad thora acha feel krne lga the firr ek dam se apne mujhe
+                request bheji id pr or firr baat chalu hue thori fir bhadti gyi or ek aj ka din he jab me apke liye ye likh rha hu.... Apki baato ki, Apke naraz hone ki 
+                or Apko mnane ki, pke uss "yrrr" is ki , Ab in sb ki aadat ho gae hh or even ab inke bina mnn he nhi lagta.....
+                <br><br>
+                Mujhe pta hh ki me apko kai baar gussa dila deta hu pr uske liye maaf kr diya kroo yrr mujhe chota bacha hu me!! shyd. Or apka vo "mendakkkk" bolna upar se
+                acha nhi lgta pr ander se sukoon deta hh..... Kai baate esi hoti hh jo me apko bol nhi pata to yrr ap smj jaya kro apne app ek ap he ho jisko me sb btata hu. Vo 
+                vayu wali baat to mene apko chidane ke liye bna rkhi hh meri to bss ek he psnd hh or vo ap hoo........ 
+                Or ha me apko pareshan krna bnd nhi krunga kabhi bhii......
+                <br><br>
+                Me iss letter me sb nhi bol skta jo me bolna chata hu pr ye meri bss ek choti si kosish thi apko khush krne ki.... Yrr ap khush he rha kro , apko dukhi dekh kr me bhi dukhi ho jata hu
+                or  mere me kuch acha nhi lgta ya merese related koi baat hoti hh to bol diya kroo yrr khud mtt socha kro sb... Yrr shai me thank you mere life me ane ke liye or mujhe esa bnane ke liye 
+                , Apne promise manga tha na ki me hanesha apke sath rhu... Me aj apko promise krta huu I will be always there for you in all the phases of your life chaahe
+                acha ho ya bura......I will always help you and always be same for you.....<br>
+                Bss meri limit khtm ho gyi likhne ki varna bolna to bht kuch hh mujhe btana kesa lgaa ye gift tbh isme mere kaii hafto ki mhnt hh meri<br>
+                Once again Happy Birthday Vanshuuuuu.................. May god bless you with all the happiness in the world.... and fulfill all your wishes and dreams
+                <br> I love you so much............ and i wish that our bond become more stronger in upcoming time.. 
+            </div>
+            <button class="btn-luxury" onclick="next(7)">One Question</button>
+        </div>
+
+        <div id="s7" class="screen">
+            <div class="dancing" style="font-size: 1.4rem;">Before we finish...</div>
+            <h2 style="margin: 20px 0;">Do you love me? ❤️</h2>
+            <div style="position: relative; width: 100%; height: 180px; margin-top: 20px;" id="decisionArea">
+                <button class="btn-luxury" onclick="finale()" style="position: absolute; left: 50%; transform: translateX(-50%); top: 0; z-index: 50;">Yes, Truly!</button>
+                <button id="noBtn" class="btn-luxury" onmouseover="dodge()" ontouchstart="dodge()" style="position: absolute; left: 50%; transform: translateX(-50%); top: 100px; background: #333; opacity: 0.8;">No</button>
+            </div>
+        </div>
+
+        <div id="s8" class="screen">
+            <div style="font-size: 5rem; margin-bottom: 20px;">✨♾️✨</div>
+            <h1>I Knew It</h1>
+            <p class="dancing" style="margin-top: 15px;">I Am The luckiest person alive...<br>I Love You Toooo..........</p>
+            <button class="btn-luxury" onclick="location.reload()" style="opacity: 0.5; font-size: 0.7rem;">Relive the magic</button>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let wishMade = false;
+
+        // --- Optimized High Density Background Logic ---
+        function initBackground() {
+            const layer = document.getElementById('bgLayer');
+            const heartCount = 40; // Increased count
+            const characters = ['❤', '💖', '💕', '💗', '💓'];
+            
+            for(let i=0; i < heartCount; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'ambient-heart';
+                heart.innerHTML = characters[Math.floor(Math.random() * characters.length)];
+                
+                // Randomize appearance and movement
+                const size = Math.random() * 20 + 10;
+                const left = Math.random() * 100;
+                const duration = Math.random() * 15 + 10;
+                const delay = Math.random() * -20;
+                const opacity = Math.random() * 0.4 + 0.1;
+                const sway = (Math.random() * 100 - 50);
+                const rotation = (Math.random() * 360);
+
+                heart.style.fontSize = size + 'px';
+                heart.style.left = left + '%';
+                heart.style.setProperty('--d', duration + 's');
+                heart.style.setProperty('--op', opacity);
+                heart.style.setProperty('--sway', sway + 'px');
+                heart.style.setProperty('--rot', rotation + 'deg');
+                heart.style.animationDelay = delay + 's';
+                
+                layer.appendChild(heart);
+            }
+        }
+
+        function next(step) {
+            const current = document.getElementById(`s${currentStep}`);
+            const target = document.getElementById(`s${step}`);
+            current.classList.add('exit');
+            setTimeout(() => {
+                current.classList.remove('active', 'exit');
+                target.classList.add('active');
+                currentStep = step;
+            }, 600);
+        }
+
+        function unlockGift() {
+            const gift = document.getElementById('gift');
+            gift.classList.add('dropping');
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#ff85a1', '#ffd7e9', '#f8e1a1'] });
+            setTimeout(() => next(3), 800);
+        }
+
+        function lightCandle() {
+            document.getElementById('flame').style.display = 'block';
+            document.getElementById('lightBtn').style.display = 'none';
+            document.getElementById('cakeMsg').innerText = "Make a Wish";
+            document.getElementById('cakeSub').innerText = "Tap the flame to blow it out";
+        }
+
+        function handleFlameClick() {
+            if (!wishMade) {
+                showToast("Make a wish first! ✨");
+                wishMade = true;
+                document.getElementById('flame').style.filter = "drop-shadow(0 0 20px #fff)";
+            } else {
+                blowOut();
+            }
+        }
+
+        function showToast(text) {
+            const t = document.getElementById('toast');
+            t.innerText = text;
+            t.style.opacity = "1";
+            setTimeout(() => t.style.opacity = "0", 2500);
+        }
+
+        function blowOut() {
+            document.getElementById('flame').style.display = 'none';
+            spawnBalloons();
+            confetti({ particleCount: 200, spread: 90, origin: { y: 0.7 } });
+            document.getElementById('cakeMsg').innerText = "Wish Sent! ✨";
+            document.getElementById('cakeSub').innerText = "Ready for the first slice?";
+            document.getElementById('cakeNext').style.display = 'inline-block';
+        }
+
+        function spawnBalloons() {
+            const colors = ['#ff85a1', '#ffb3c1', '#f8e1a1', '#ff4d6d', '#ffffff'];
+            for(let i=0; i<15; i++) {
+                setTimeout(() => {
+                    const b = document.createElement('div');
+                    b.className = 'balloon';
+                    b.style.left = Math.random() * 100 + 'vw';
+                    b.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    b.style.setProperty('--t', (4 + Math.random() * 4) + 's');
+                    b.style.setProperty('--rot', (Math.random() * 40 - 20) + 'deg');
+                    document.body.appendChild(b);
+                    setTimeout(() => b.remove(), 8000);
+                }, i * 150);
+            }
+        }
+
+        function performCut() {
+            const knife = document.getElementById('knife');
+            const btn = document.getElementById('cutBtn');
+            const h1 = document.getElementById('cTier1');
+            const h2 = document.getElementById('cTier2');
+            const heart = document.getElementById('heartSlice');
+            
+            btn.disabled = true;
+            knife.classList.add('animating');
+            
+            setTimeout(() => {
+                h1.classList.add('cut');
+                h2.classList.add('cut');
+                heart.classList.add('active');
+                
+                confetti({
+                    particleCount: 50,
+                    spread: 50,
+                    origin: { y: 0.5 },
+                    colors: ['#4a2c2a', '#ffffff', '#ff85a1']
+                });
+                
+                document.getElementById('cutHeading').innerText = "Delicious! 🍰";
+                btn.style.display = 'none';
+                document.getElementById('afterCutBtn').style.display = 'inline-block';
+            }, 600);
+        }
+
+        function dodge() {
+            const btn = document.getElementById('noBtn');
+            const area = document.getElementById('decisionArea');
+            const maxX = area.clientWidth - btn.clientWidth;
+            const maxY = area.clientHeight - btn.clientHeight;
+            const randomX = Math.random() * maxX;
+            const randomY = Math.random() * maxY;
+            btn.style.left = randomX + 'px';
+            btn.style.top = randomY + 'px';
+            btn.style.transform = `translateX(0) rotate(${Math.random() * 20 - 10}deg)`;
+        }
+
+        function finale() {
+            const end = Date.now() + (5 * 1000);
+            (function frame() {
+                confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ff85a1', '#ffffff'] });
+                confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ff85a1', '#ffffff'] });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+            next(8);
+        }
+
+        window.onload = initBackground;
+    </script>
+</body>
+</html>
